@@ -11,6 +11,8 @@ dist/
 dist-ssr/
 build/
 .vite/
+.next/
+next-env.d.ts
 .cache/
 *.tsbuildinfo
 npm-debug.log*

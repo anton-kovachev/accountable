@@ -1,3 +1,8 @@
+---
+name: brand
+description: Use this skill for any UI work to follow the project brand guidelines.
+---
+
 # Brand
 
 ## Fonts

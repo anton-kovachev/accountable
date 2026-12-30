@@ -6,26 +6,26 @@ A small business keeps track of its customers and sales in spreadsheets, inboxes
 
 ## Proposed outcome
 
-Accountable is a business management system: a sales CRM that will grow into a full Business OS, including ERP. This first version, the MVP, is a complete sales CRM for one person, running on their own computer. Think of it as a private Salesforce that does the everyday CRM essentials really well. It should feel sharp, modern and professional, and be a pleasure to use.
+Accountable is a business management system: a sales CRM that will grow into a full Business OS, including ERP. This first version, the MVP, is a complete sales CRM for one person, running on their own computer. It is not tailored to a specific industry. Think of it as a private Salesforce that does the everyday CRM essentials really well: tracking lead generation, deal progress, won and lost sales, forecast and actual value, and notes and emails around deals and organizations. It should feel sharp, modern and professional, and be a pleasure to use.
 
 ### Five sections
 
 - **Dashboard**, the landing page: how sales are going at a glance. Deals won and revenue won month by month, the open pipeline and its expected revenue (each deal's value times its probability of close), a sales funnel showing how much value reaches each stage, recent activity, and the follow-ups that are coming up or overdue. It should be visually stunning, with at least a line chart, a bar chart and a visual of the pipeline. Which figures each one shows, and how, is the designer's call.
-- **Organizations**: the companies we do business with. Open one to see its contacts and deals.
+- **Organizations**: the companies we do business with. Open one to see its contacts, deals and activities. An organization can be retired rather than permanently deleted, and the screens provide a way to include or exclude retired records.
 - **Contacts**: the people we deal with, including leads and customers, with a filter by status. Open one to see their organization and a timeline of everything that has happened with them.
-- **Deals**: the potential sales, with each one's stage, value and close date. Open one to see its details and its timeline. A deal still open after its expected close date stands out, in the table and on its pipeline card.
-- **Pipeline**: the deals as cards on a board, one column per stage. Drag a card to another column to change the deal's stage, or within a column to change its place; a card can be dropped anywhere in a column, and it stays where it was dropped. A new deal can be added straight into a column, at that stage. The board shows the total value and expected revenue of the deals still open, each column shows its own, and the figures change as soon as a card moves.
+- **Deals**: the potential sales, with each one's stage, forecast value, probability and close date. A won deal also records its actual value, including any discount. Open one to see its details and its timeline. A deal still open after its expected close date stands out, in the table and on its pipeline card. Won and Lost deals remain on the board for a configurable retention period, initially 30 days, and can be reopened during a configurable 30-day reopening period.
+- **Pipeline**: the deals as cards on a board, one column per fixed stage. Drag a card to another column to change the deal's stage, or within a column to change its place; a card can be dropped anywhere in a column, and it stays where it was dropped. A new deal can be added straight into a column, at that stage. The board shows the total forecast value and expected revenue of the deals still open, each column shows its own, and the figures change as soon as a card moves.
 
-Every table has a search box, columns you can sort by clicking their headings, a way to add a new record, and edit and delete on each row. That's how we add a new deal, a new lead or a new customer. Deleting asks first, and says what will happen to the records linked to the one being deleted.
+Every table has a search box, columns you can sort by clicking their headings, a way to add a new record, and edit and retire actions on each row. That's how we add a new deal, a new lead or a new customer. Retiring asks first, and says what will happen to the records linked to the one being retired.
 
-From any contact or deal you can log an activity (a note, call or email) and give it a follow-up date. A follow-up shows on the dashboard as a task until it's marked done. Activities can be edited and deleted too. When a deal moves to another stage, including Won or Lost, an entry such as "Moved from Proposal to Negotiation" appears in its timeline and in the dashboard's recent activity by itself.
+From any active contact, organization or open deal you can log an activity (a note, call or email) and give it a follow-up date. The activity records the salesperson responsible, and a follow-up is attached to the activity. A follow-up shows on the dashboard as a task until it's marked done. Activities related to an open deal can be added or edited while the deal is open; after the deal closes, its activities are immutable. Activities related to an organization or contact can be added or edited while that record is active; retiring the record makes its activities immutable. A follow-up can still be marked done after its activity has become immutable. An organization or contact can't be retired while it has an open deal (for a contact, one where they are the main contact). When a deal moves to another stage, including Won or Lost, an entry such as "Moved from Proposal to Negotiation" appears in its timeline and in the dashboard's recent activity by itself. Reopening a Won or Lost deal requires a new close date and creates a corresponding activity.
 
 ### Four kinds of record
 
-- **Organization**: a company we do business with. Name, website, industry and notes. An organization has many contacts and many deals.
-- **Contact**: a person we deal with. Name, email, phone, job title, the organization they belong to, and a status (lead, qualified or customer). A lead is a contact with the lead status, so there's no separate list of leads.
-- **Deal**: a potential sale. Name, the organization and the main contact it is with, its stage (New, Qualified, Proposal, Negotiation, Won or Lost), its value in US dollars, its probability of close, and its expected or actual close date. Each stage has a usual probability of close, and a deal takes its new stage's probability when it moves; a probability set by hand is kept until the stage changes.
-- **Activity**: something that happened, or needs to happen, with a contact or deal. Type (note, call or email), the contact or deal it relates to, a description and when it happened, and optionally a follow-up date and whether it's done.
+- **Organization**: a company we do business with. Name, address, type of business, website, industry, notes, average revenue over the last five years and average employee count over the last five years. An organization has many contacts and many deals.
+- **Contact**: a person we deal with. First name, last name, email, phone number, occupation in the organization, the organization they belong to, and a status (lead, qualified or customer). A lead is a contact with the lead status, so there's no separate list of leads.
+- **Deal**: a potential sale. Sale name, the organization and main contact it is with, its stage (New, Qualified, Proposal, Negotiation, Won or Lost), forecast value in US dollars, probability of close, and expected or actual close date. Won deals also record their actual value in US dollars, which can differ from the forecast value because of a discount. Each stage has a usual probability of close, and a deal takes its new stage's probability when it moves; a probability set by hand is kept until the stage changes.
+- **Activity**: something that happened, or needs to happen, with an active organization, contact or open deal. Type (note, call or email), the salesperson responsible, the record it relates to, a short description and when it happened, and optionally a follow-up date and whether it's done.
 
 ### Sample data
 
@@ -33,7 +33,7 @@ Accountable comes with realistic sample data, so every screen looks alive the fi
 
 ### Look and feel
 
-The look follows Accountable's brand guidelines, which take priority over any general design guidance. The MVP is light mode, designed for a laptop or desktop screen.
+The look follows Accountable's brand guidelines, which take priority over any general design guidance. The MVP is light mode and responsive for laptop, desktop and mobile screens.
 
 ## Affected users and systems
 
@@ -43,21 +43,22 @@ The look follows Accountable's brand guidelines, which take priority over any ge
 ## Constraints
 
 - The technology in `docs/TECH_STACK.md`.
-- It runs locally with one documented command that works on Mac, Linux and Windows, and needs no internet connection to use.
-- Every change is kept: it's still there after a browser refresh, and every time the app starts it shows every change made before.
+- It runs locally with one documented command that works on Mac, Linux and Windows, supports Chrome and Edge, and needs no internet connection to use.
+- Every change is kept in local SQLite storage: it's still there after a browser refresh, and every time the app starts it shows every change made before.
 - One documented command resets the data to the sample data, to start again from scratch.
-- Not in the MVP: sign-in, user accounts or several users; a dark mode or a layout for phones; AI features; email, calendar or phone integrations; currencies other than US dollars; reports beyond the dashboard; tags or custom fields; changing the pipeline stages; importing or exporting data.
+- Not in the MVP: sign-in, user accounts or several users; a dark mode; AI features; email, calendar or phone integrations; currencies other than US dollars; reports beyond the dashboard; tags or custom fields; changing the pipeline stages; importing or exporting data; permanent deletion of records.
 
 ## Success criteria
 
 1. Someone non-technical can start Accountable with the one documented command, open it in a browser and land on the dashboard, with sample data on every screen.
-2. Organizations, contacts (leads, qualified contacts and customers) and deals can each be added, found by searching, sorted, edited and deleted from their tables, and every change is still there after a refresh and after a restart. Deleting asks first. The reset command brings back the sample data.
+2. Organizations, contacts (leads, qualified contacts and customers) and deals can each be added, found by searching, sorted, edited and retired from their tables, and every change is still there after a refresh and after a restart. Retiring asks first, explains linked-record effects, removes the record from normal views and totals, and does not permanently delete it. A switch can include retired records where appropriate. The reset command brings back the sample data.
 3. Contacts can be filtered by status, and each record's page shows the records it's linked to.
-4. Dragging a deal to another column on the pipeline changes its stage and its probability of close, and the deals list shows both. A card dropped anywhere in a column, including higher or lower in its own column, stays there after a refresh. The board's and the columns' totals and expected revenue change as soon as the card moves. A deal added in a column starts at that stage, and late deals stand out.
-5. An activity or follow-up logged on a contact or deal appears in its timeline, newest first, and so does an entry for each change of stage. Follow-ups show on the dashboard as upcoming or overdue until they're marked done.
+4. Dragging a deal to another column on the pipeline changes its stage and its probability of close, and the deals list shows both. A card dropped anywhere in a column, including higher or lower in its own column, stays there after a refresh. The board's and the columns' forecast totals and expected revenue change as soon as the card moves. A deal added in a column starts at that stage, and late deals stand out. Won and Lost deals remain visible for 30 days by default, and can be reopened for 30 days by default; the salesperson can adjust both periods. Reopening requires a new close date, and records an activity.
+5. An activity or follow-up logged on an active organization, contact or open deal appears in its timeline, newest first, and so does an entry for each change of stage. Activities are editable only while their related record is active and, for deals, still open. Follow-ups show on the dashboard as upcoming or overdue until they're marked done.
 6. The dashboard's figures match the data, and they reflect a deal marked won or a new follow-up.
-7. Every screen is sharp, modern and professional, and follows the brand. The dashboard is visually stunning, with a line chart, a bar chart and a visual of the pipeline.
-8. Before it's called done, someone has used it end to end in a real browser, the way a salesperson would: every section and every action above, each screen checked by eye, with no errors in the browser's console. Passing tests is necessary, but it isn't enough.
+7. Retired records are excluded from normal screens and totals but can be included with a switch, without permanent deletion.
+8. Every screen is sharp, modern and professional, follows the brand, and works responsively in Chrome and Edge on desktop and mobile. The dashboard is visually stunning, with a line chart, a bar chart and a visual of the pipeline.
+9. Before it's called done, someone has used it end to end in a real browser, the way a salesperson would: every section and every action above, each screen checked by eye, with no errors in the browser's console. Passing tests is necessary, but it isn't enough.
 
 ## Open questions
 

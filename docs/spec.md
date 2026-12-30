@@ -7,6 +7,7 @@
 3. **Past revenue can change.** Reopening or retiring a Won deal removes its revenue from the month in which it was won.
 4. **First run needs the internet.** Dependencies have to be downloaded once. After that the app runs offline.
 5. **Edge is checked by hand.** The automated browser tests use Chrome only.
+6. **"From previous" in the funnel is an addition, and is not a win rate.** Deals still open at a stage lower the figure for the next one until they move on.
 
 ## 1. Scope
 
@@ -245,9 +246,11 @@ The dashboard endpoint returns everything the landing page needs in one response
 
 ## 6. Frontend design
 
+The chosen design is shown in `docs/mockups/final-dashboard.html` and `docs/mockups/final-pipeline.html`, each with a screenshot beside it. It combines the Ledger dashboard, the Today pipeline board, and an improved version of the Stages sales funnel. The mockups show the look and layout. Their data is made up, and where they differ from this document, this document applies.
+
 ### 6.1 Shared layout
 
-Use a responsive application shell with navigation for Dashboard, Organizations, Contacts, Deals, Pipeline, and Settings. On small screens, navigation may collapse into a menu, but every feature remains reachable.
+Use a responsive application shell with navigation for Dashboard, Organizations, Contacts, Deals, Pipeline, and Settings. The navigation runs across the top of the page, with the Accountable name on the left, and the salesperson's name and today's date on the right. The current page is marked with a Midnight pill. On small screens, navigation may wrap or collapse into a menu, but every feature remains reachable.
 
 The shell is the root layout. The pages are:
 
@@ -303,16 +306,25 @@ New is Sea Green, Qualified Marigold, Proposal Coral, Negotiation Cerulean, and 
 
 From top to bottom, the dashboard shows:
 
-1. **Headline figures:** open pipeline forecast value, expected revenue, revenue won this month, and deals won this month. Figures are large, in JetBrains Mono.
-2. **Sales funnel and follow-ups**, side by side.
-3. **Monthly charts** for the last 12 months, including this one: a line chart of won revenue (actual value) and a bar chart of the number of deals won.
-4. **Recent activity:** the latest 10 entries, including stage changes and reopenings.
+1. **Headline figures:** open pipeline forecast value, expected revenue, revenue won this month, and deals won this month. Figures are large, in JetBrains Mono, side by side in one panel.
+2. **Sales funnel and follow-ups**, side by side, with the funnel the wider of the two.
+3. **Monthly charts** for the last 12 months, including this one: a line chart of won revenue (actual value) and a bar chart of the number of deals won. Points and bars are labelled with their values. On narrow screens, every other month may be labelled on the line chart and the month axes.
+4. **Recent activity:** the latest 10 entries, including stage changes and reopenings, as a table of date, type, record, and description.
 
 The funnel is the pipeline visual. It has a step for New, Qualified, Proposal, Negotiation, and Won. Each step shows the number and forecast value of deals that reached it, across all non-retired deals:
 
 - A deal reaches the highest open stage in its history, and all the stages before it. A deal with no open stage in its history counts in New.
 - Only deals that are Won now count in the Won step, and they count in every step before it.
-- The value of Lost deals is shown beside the funnel.
+- The number and forecast value of Lost deals are shown with the funnel.
+
+It is drawn as a funnel shape, one band per step in the stage colour:
+
+- Each band's width is in proportion to its number of deals. A very small step keeps a minimum width so that it can still be seen.
+- The bands share the height of the panel, with a thin gap between them.
+- Beside the shape, aligned in columns with headings, are the stage name, the number of deals, the forecast value, and "From previous".
+- "From previous" is the step's number of deals as a whole percentage of the step before, rounded half up. It is empty for New, and when the step before has no deals. The dashboard response includes it.
+- No text sits inside the bands.
+- On narrow screens, the forecast value moves under the number of deals, and the shape stays.
 
 The follow-up list shows every follow-up not yet done, grouped as Overdue, Today, and Upcoming, soonest first. Each can be marked done there. Recent activity and follow-ups leave out entries linked directly to a retired organization, contact, or deal until it is restored.
 
@@ -344,7 +356,11 @@ The Settings page edits the salesperson name and the two periods.
 
 ### 6.5 Pipeline board
 
-Render one column for each fixed stage. Each card shows sale name, organization, forecast value, probability, and close date. Late deals have a Raspberry marker and the word "Late".
+Render one column for each fixed stage. Above the board, one sentence gives the number of open deals, their forecast value, and their expected revenue, next to an Add deal action.
+
+Each column is a white panel headed by the stage name, a bar in the stage colour, and its totals. It ends with an Add deal action.
+
+Each card shows sale name, organization, forecast value, probability, and close date, and a Won card also shows its actual value. A bar under the forecast value, in the stage colour, compares it with the largest forecast value on the board. The bar is decoration only, as the value is written above it. Late deals have a Raspberry marker and the word "Late".
 
 Support:
 

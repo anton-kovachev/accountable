@@ -121,3 +121,78 @@ Dates, a save with the server unreachable, and a foreign `Host` name were also c
 
 - Run `npm run dev`, `npm test`, and `npm run seed` on a Mac.
 - Try dragging a card on a touch screen.
+
+## Plans for future improvement
+
+Not started. These come from `docs/intent.md`, `docs/plan.md`, and using the app with its sample data on 1 January 2027. Where a plan changes what the app does, update the intent and spec before building it.
+
+| # | Improvement | Business value | Size | Changes the tables |
+|---|---|---|---|---|
+| 1 | Show deals that need attention | Fewer sales lost by forgetting them | Small | No |
+| 2 | Backups, safe upgrades, and spreadsheet import | A business can move in and not lose its records | Large | Adds a way to change them |
+| 3 | Forecast the months ahead | Shows early that a month will fall short | Medium | Yes |
+| 4 | Record why deals are lost, and who became a customer | Shows what to change to win more | Medium | Yes |
+| 5 | Less typing when capturing a lead | Records get entered during the call | Medium | No |
+
+Sizes compare the plans with each other. Plans 1 and 5 can be built at any time. Build plan 2 before 3 and 4, because today a table change can only be applied by resetting the data.
+
+### 1. Show deals that need attention
+
+**Seen:** 7 of the 13 open deals, worth $143,500 of $301,000, have no follow-up waiting. Fleet route planning ($54,000, in Negotiation) has no note, call, or email since 14 December. Print shop job tracking ($11,600) has none at all. Nothing points these out. The dashboard does not mention the two late deals, worth $40,000. Marking a follow-up done does not ask what happens next.
+
+**Build:**
+- A "Needs attention" list on the dashboard, largest forecast value first: open deals that are late, have no follow-up waiting, or have nothing logged for 14 days. Each row says why.
+- The same reasons on board cards and in the Deals table.
+- After Mark done, if the open deal has no other follow-up, offer to add the next one. It can be skipped.
+
+**Done when:** every open deal has a next step or is in the list with its reason, and adding a follow-up or activity removes that reason.
+
+### 2. Backups, safe upgrades, and spreadsheet import
+
+**Seen:** the intent says the business works from spreadsheets today, but every record has to be typed in by hand. The only copy of the data is `data/accountable.db`, nothing backs it up, and `npm run seed` replaces it.
+
+**Build:**
+- Database migrations (Alembic works with the SQLAlchemy tables), so an upgrade keeps the data.
+- A dated backup when the app starts and before a reset, keeping the most recent ones, with written steps to restore one.
+- Export of organizations, contacts, deals, and activities to CSV.
+- CSV import of organizations, contacts, and deals, with a preview that lists the rows it will reject and why.
+- A way to start with an empty database instead of the sample data.
+
+**Done when:** a table change keeps existing records, a backup can be restored, and importing the same file twice creates no duplicates. A failed import changes nothing.
+
+The MVP leaves out import and export, so this extends the intent.
+
+### 3. Forecast the months ahead
+
+**Seen:** both monthly charts look back. Expected revenue is a single total, so finding what is likely to close this month means adding up deals by hand.
+
+**Build:**
+- A chart of expected revenue by expected close month for the next six months, with late deals and later months shown separately.
+- A monthly revenue target in Settings.
+- This month's won revenue and expected revenue against the target.
+
+**Done when:** the amounts in the chart add up to the headline expected revenue, and moving or closing a deal updates the comparison.
+
+### 4. Record why deals are lost, and who became a customer
+
+**Seen:** closing a deal as Lost asks only for the date, so the 8 lost deals, worth $126,300, carry no reason. Winning a deal leaves a contact marked Lead. In the sample data, 14 of the 21 won deals have a main contact who is not marked Customer.
+
+**Build:**
+- A reason when closing as Lost, from a fixed list (price, competitor, no budget, timing, no decision, other), with an optional note.
+- Lost deals by reason on the dashboard, by number and value.
+- On the Won dialog, "Mark the main contact as a customer", ticked to start with.
+
+**Done when:** every newly lost deal has a reason, reopening clears it, and winning with the box ticked makes the contact a customer.
+
+### 5. Less typing when capturing a lead
+
+**Seen:** organization pages have no Add contact or Add deal, and contact pages have no Add deal. The contact form can only choose an existing organization, so a caller from a new company means leaving the form. Email and phone are plain text. The Deals table mixes 13 open deals with 29 closed ones and has no stage filter. Each section has its own search.
+
+**Build:**
+- Add contact and Add deal on record pages, with the organization and contact filled in.
+- Add a new organization from inside the contact form.
+- Email and phone as links that open the computer's mail and phone apps.
+- A filter on the Deals table for open, closed, or a single stage.
+- One search box in the header for organizations, contacts, and deals.
+
+**Done when:** a new company, its contact, and a deal can be saved without going through the navigation menu, and any record can be found from any page.

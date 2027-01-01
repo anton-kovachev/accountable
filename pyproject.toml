@@ -1,0 +1,75 @@
+[project]
+name = "accountable"
+version = "0.1.0"
+description = "A local sales CRM for one salesperson."
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi>=0.170,<0.171",
+    "pydantic>=2.14,<3",
+    "sqlalchemy>=2.1,<2.2",
+    "uvicorn>=0.58,<0.59",
+]
+
+[dependency-groups]
+dev = [
+    "black>=26",
+    "httpx2>=2.18",
+    "import-linter>=2.18",
+    "mypy>=2.5",
+    "pytest>=9",
+    "pytest-cov>=7",
+    "ruff>=0.17",
+]
+
+[tool.uv]
+package = false
+
+[tool.black]
+line-length = 100
+target-version = ["py312"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+src = ["backend"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "N", "UP", "B", "A", "C4", "DTZ", "SIM", "PTH", "RUF", "PL", "TRY"]
+# Use cases take their ports and inputs as arguments, and error messages are written where raised.
+ignore = ["PLR0913", "TRY003"]
+
+[tool.ruff.lint.per-file-ignores]
+"backend/tests/**" = ["PLR2004"]
+
+[tool.mypy]
+strict = true
+python_version = "3.12"
+files = ["backend"]
+mypy_path = "backend"
+explicit_package_bases = true
+
+[tool.pytest.ini_options]
+testpaths = ["backend/tests"]
+pythonpath = ["backend"]
+addopts = "--strict-markers"
+filterwarnings = ["error"]
+
+[tool.importlinter]
+root_package = "accountable"
+include_external_packages = true
+
+[[tool.importlinter.contracts]]
+name = "Dependencies point inwards"
+type = "layers"
+layers = [
+    "accountable.main | accountable.cli",
+    "accountable.api | accountable.infrastructure",
+    "accountable.application",
+    "accountable.domain",
+]
+
+[[tool.importlinter.contracts]]
+name = "Domain and application use no framework code"
+type = "forbidden"
+source_modules = ["accountable.domain", "accountable.application"]
+forbidden_modules = ["fastapi", "pydantic", "sqlalchemy", "starlette", "uvicorn"]

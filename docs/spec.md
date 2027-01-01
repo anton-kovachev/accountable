@@ -2,12 +2,11 @@
 
 ## Concerns
 
-1. **Restore is an addition.** The intent does not ask for a way to bring back a retired record. This spec includes it so that a mistaken retirement can be undone. It still needs the user's confirmation.
-2. **Phones cannot connect.** The app is reachable only from the computer it runs on, so "mobile" means narrow screen widths.
-3. **Past revenue can change.** Reopening or retiring a Won deal removes its revenue from the month in which it was won.
-4. **First run needs the internet.** Dependencies have to be downloaded once. After that the app runs offline.
-5. **Edge is checked by hand.** The automated browser tests use Chrome only.
-6. **"From previous" in the funnel is an addition, and is not a win rate.** Deals still open at a stage lower the figure for the next one until they move on.
+1. **Phones cannot connect.** The app is reachable only from the computer it runs on, so "mobile" means narrow screen widths.
+2. **Past revenue can change.** Reopening or cancelling a Won deal removes its revenue from the month in which it was won.
+3. **First run needs the internet.** Dependencies have to be downloaded once. After that the app runs offline.
+4. **Edge is checked by hand.** The automated browser tests use Chrome only.
+5. **"From previous" in the funnel is an addition, and is not a win rate.** Deals still open at a stage lower the figure for the next one until they move on.
 
 ## 1. Scope
 
@@ -26,7 +25,7 @@ The only MVP user is a salesperson working alone. The main workflow is:
 5. Record notes, calls, and emails with optional follow-up dates.
 6. Mark follow-ups done, or act on overdue follow-ups.
 7. Close a deal as Won or Lost, record actual value for Won deals, and reopen a recently closed deal if necessary.
-8. Retire records that should no longer appear in normal work, while retaining their history.
+8. Retire organizations and contacts, and cancel deals, that should no longer appear in normal work, while retaining their history.
 
 `docs/intent.md` says what to build, `docs/TECH_STACK.md` says which technology to use, and this document says how the MVP behaves.
 
@@ -51,7 +50,7 @@ Next.js serves the user interface only. It does not use Route Handlers, Server A
 
 The app is opened at `http://localhost:3000`. Both servers listen on `127.0.0.1` only. The Next.js commands pass `-H 127.0.0.1`, because the default is every network interface. Next.js telemetry is turned off.
 
-The backend rejects any change whose `Origin` header is not the app's own (`http://localhost:3000` or `http://127.0.0.1:3000`, plus the test address during tests), so other websites open in the browser cannot alter the data.
+The backend rejects any change whose `Origin` header is missing or is not the app's own (`http://localhost:3000` or `http://127.0.0.1:3000`, plus the test address during tests), so other websites open in the browser cannot alter the data.
 
 ### 3.2 Persistence
 
@@ -68,9 +67,9 @@ The reset command clears the data, recreates the sample data, and restores the d
 
 ### 3.4 Common record fields
 
-Organizations, contacts, deals, and activities have `id`, `created_at`, and `updated_at`. Organizations, contacts, and deals also have a nullable `retired_at`. Activities cannot be retired or deleted.
+Organizations, contacts, deals, and activities have `id`, `created_at`, and `updated_at`. Organizations and contacts also have a nullable `retired_at`, and deals a nullable `cancelled_at`. Activities cannot be retired or deleted.
 
-Retired records remain in SQLite. Normal lists exclude them unless `include_retired=true` is supplied. They are excluded from the pipeline and dashboard.
+Retired records and cancelled deals remain in SQLite. Normal lists exclude them unless `include_retired=true` is supplied, or `include_cancelled=true` for deals. They are excluded from the pipeline and dashboard.
 
 ## 4. Data model
 
@@ -95,13 +94,15 @@ Fields:
 
 - `first_name` required
 - `last_name` required
-- `email` optional, validated when supplied
+- `email` required, a valid address, and unique across all contacts, including retired ones, ignoring capital letters
 - `phone` optional
 - `occupation` optional
-- `organization_id` required
+- `organization_id` required, set when the contact is created and never changed
 - `status`: `lead`, `qualified`, or `customer`
 
-A contact belongs to one organization. A contact cannot move to another organization while they are the main contact of an open deal. A lead is a contact with the `lead` status.
+A contact belongs to one organization. A lead is a contact with the `lead` status.
+
+When a person leaves one organization and joins another, the salesperson retires their contact and creates a new one with their email address at the new organization. Their open deals need another main contact first (section 7.1). Their history stays with the old contact. If they later return, the old contact is restored, as it still holds that email address.
 
 ### 4.3 Deal
 
@@ -109,7 +110,7 @@ Fields:
 
 - `sale_name` required
 - `organization_id` required
-- `main_contact_id` required; an active contact of the selected organization while the deal is open
+- `main_contact_id` required; a contact of the selected organization, who must be active while the deal is open
 - `stage`: `new`, `qualified`, `proposal`, `negotiation`, `won`, or `lost`
 - `forecast_value_cents` required, zero or more
 - `probability` required, a whole number from 0 to 100
@@ -131,7 +132,7 @@ New, Qualified, Proposal, and Negotiation are the open stages. Won and Lost are 
 
 The defaults are defined in one backend module. A probability set by hand is kept until the stage changes. The probability of a closed deal cannot be edited.
 
-A deal can be created at any stage. Creating one as Won needs an actual value. A closed deal's other details can still be edited, to correct mistakes.
+A deal can be created at any stage. Creating one as Won needs an actual value. A deal created as Won or Lost gets a stage history entry but no timeline entry. A closed deal's other details can still be edited, to correct mistakes.
 
 #### Stage history
 
@@ -187,7 +188,13 @@ All endpoints return JSON and use standard HTTP status codes. Validation errors 
 - `POST /api/organizations/{id}/retire`
 - `POST /api/organizations/{id}/restore`
 
-The detail response includes the linked contacts and deals, with retired ones when `include_retired=true`. Lists are sorted in the browser.
+The detail response includes the linked contacts and deals. `include_retired=true` adds retired contacts, and `include_cancelled=true` adds cancelled deals. Lists are sorted in the browser.
+
+`search` matches part of a name or other field, ignoring capital letters:
+
+- Organizations: name, industry, and business type.
+- Contacts: first and last name, email, and organization name.
+- Deals: sale name, organization name, and main contact name.
 
 ### 5.2 Contacts
 
@@ -200,11 +207,11 @@ The detail response includes the linked contacts and deals, with retired ones wh
 
 ### 5.3 Deals and pipeline
 
-- `GET /api/deals?search=&stage=&include_retired=`
+- `GET /api/deals?search=&stage=&include_cancelled=`
 - `POST /api/deals`
 - `GET /api/deals/{id}`
 - `PATCH /api/deals/{id}`
-- `POST /api/deals/{id}/retire`
+- `POST /api/deals/{id}/cancel`
 - `POST /api/deals/{id}/restore`
 - `POST /api/deals/{id}/move`
 - `POST /api/deals/{id}/reopen`
@@ -215,13 +222,15 @@ The detail response includes the linked contacts and deals, with retired ones wh
 `POST /move` accepts:
 
 - `stage`: the target stage.
-- `before_deal_id`: the card to drop above, or empty for the bottom of the column.
+- `before_deal_id`: where the card goes. Left out means the top of the column, `null` means the bottom, and a deal ID means above that card.
 - `actual_value_cents`: required when moving a deal into Won.
 - `actual_close_date`: optional when moving to Won or Lost.
 
 A move can reorder a card within its column, move it between open stages, or close it. A reorder changes only the position. It keeps the probability and writes no history or timeline entry. Moving a closed deal to another column returns `409`.
 
-`POST /reopen` accepts an open stage, a new expected close date (today or later), and an optional `before_deal_id` for the card's position.
+`POST /reopen` accepts an open stage, a new expected close date (today or later), and an optional `before_deal_id`, which works as it does for `/move`.
+
+`POST /restore` for a deal accepts `main_contact_id`, used when the deal is open and its main contact is retired. It is then required and must be an active contact of the deal's organization. Without it the request returns `409` and the deal stays cancelled. The new contact and the restore are saved in one transaction. Sending it in any other case returns `400`.
 
 Each stage change, its history entry, its timeline entry, and the new positions are saved in one transaction.
 
@@ -311,7 +320,7 @@ From top to bottom, the dashboard shows:
 3. **Monthly charts** for the last 12 months, including this one: a line chart of won revenue (actual value) and a bar chart of the number of deals won. Points and bars are labelled with their values. On narrow screens, every other month may be labelled on the line chart and the month axes.
 4. **Recent activity:** the latest 10 entries, including stage changes and reopenings, as a table of date, type, record, and description.
 
-The funnel is the pipeline visual. It has a step for New, Qualified, Proposal, Negotiation, and Won. Each step shows the number and forecast value of deals that reached it, across all non-retired deals:
+The funnel is the pipeline visual. It has a step for New, Qualified, Proposal, Negotiation, and Won. Each step shows the number and forecast value of deals that reached it, across all deals that are not cancelled:
 
 - A deal reaches the highest open stage in its history, and all the stages before it. A deal with no open stage in its history counts in New.
 - Only deals that are Won now count in the Won step, and they count in every step before it.
@@ -326,7 +335,7 @@ It is drawn as a funnel shape, one band per step in the stage colour:
 - No text sits inside the bands.
 - On narrow screens, the forecast value moves under the number of deals, and the shape stays.
 
-The follow-up list shows every follow-up not yet done, grouped as Overdue, Today, and Upcoming, soonest first. Each can be marked done there. Recent activity and follow-ups leave out entries linked directly to a retired organization, contact, or deal until it is restored.
+The follow-up list shows every follow-up not yet done, grouped as Overdue, Today, and Upcoming, soonest first. Each can be marked done there. Recent activity and follow-ups leave out entries linked directly to a retired organization or contact, or a cancelled deal, until it is restored.
 
 The page updates after changes that affect its figures. Loading, empty, and API error states are explicit.
 
@@ -338,13 +347,15 @@ Organizations, contacts, and deals each have:
 - Sortable headings.
 - Add action.
 - Edit action.
-- Retire action with confirmation.
-- Include-retired switch where appropriate.
+- Retire action with confirmation. On deals it is called Cancel deal.
+- Include-retired switch where appropriate. On deals it is called Include cancelled.
 - Empty and error states.
 
-The Contacts table also has a status filter. The Deals table marks late deals and offers Move to or Reopen on each row. The deal edit form does not change the stage.
+The Contacts table also has a status filter. The contact edit form shows the organization but does not change it. The Deals table marks late deals and offers Move to or Reopen on each row. The deal edit form does not change the stage.
 
-Retire confirmation explains linked-record effects before the user confirms. Restore is available when retired records are included.
+Retire and cancel confirmations explain linked-record effects before the user confirms. In the deal confirmation the buttons are Cancel deal and Keep deal, so that "Cancel" never means two things. Restore is available when retired records or cancelled deals are included.
+
+If an open deal's main contact is retired, restoring it first asks for a new one from the organization's active contacts, with the buttons Restore deal and Keep cancelled. If the organization has no active contact, the dialog says to add one first and links to the Contacts page.
 
 ### 6.4 Detail pages
 
@@ -381,9 +392,11 @@ Forms validate required fields before submission and display API validation besi
 
 ## 7. Lifecycle rules
 
-### 7.1 Retirement
+### 7.1 Retirement and cancellation
 
-Retirement is not deletion. The API records `retired_at`, and restoring clears it. Retiring a record never retires or changes the records linked to it.
+Organizations and contacts are retired. Deals are cancelled, and the screens call them Cancelled. Neither is deletion. The API records `retired_at` or `cancelled_at`, and restoring clears it. Retiring or cancelling a record never changes the records linked to it.
+
+Cancelled is not a pipeline stage. A cancelled deal keeps its stage and returns to it when restored. Lost is a sale that did not happen and still counts in the figures. Cancelled is a deal that no longer counts at all.
 
 | Record | When it cannot be retired | What the confirmation says |
 |---|---|---|
@@ -391,9 +404,9 @@ Retirement is not deletion. The API records `retired_at`, and restoring clears i
 | Contact | They are the main contact of an open deal | Their closed deals stay and still show their name. |
 | Deal | Never | It leaves the board, totals, and dashboard, including won revenue if it was Won. |
 
-All three confirmations also say that the record's activities are locked and its follow-ups are hidden from the dashboard. A blocked retirement returns `409` and lists the open deals in the way.
+All three confirmations also say that the record's activities are locked and its follow-ups are hidden from the dashboard. A blocked retirement returns `409` and lists the open deals in the way. A cancelled deal does not block retirement.
 
-A retired record is read-only until restored. It cannot be chosen in forms or receive new activities. Restoring an open deal, or reopening a closed one, needs an active organization and main contact.
+A retired organization or contact, or a cancelled deal, is read-only until restored. It cannot be chosen in forms or receive new activities. Restoring an open deal, or reopening a closed one, needs an active organization and main contact. If the main contact of a cancelled open deal has been retired, the salesperson chooses a new one as part of restoring it (section 5.3). If the main contact of a closed deal has been retired, the salesperson edits the deal to choose another before reopening it.
 
 ### 7.2 Closed deals
 
@@ -435,12 +448,12 @@ Use pytest to cover:
 
 - Schema creation and deterministic seeding.
 - CRUD validation for each record type.
-- Search, sorting, filtering, and include-retired behavior.
+- Search, filtering, include-retired, and include-cancelled behavior.
 - Expected revenue, funnel, and dashboard calculations.
 - Stage transitions, default probabilities, and stage history.
 - Position updates within and between pipeline columns, including reorders that leave probability and timeline unchanged.
 - Won/Lost rules, actual value rules, retention, and reopening.
-- Rejected changes: stage through `PATCH`, moving a closed deal, blocked retirement, and a foreign `Origin`.
+- Rejected changes: stage through `PATCH`, moving a closed deal, blocked retirement, a duplicate email, a change of a contact's organization, restoring a deal without a new main contact when the old one is retired, and a missing or foreign `Origin`.
 - Activity editability, timeline roll-up, and marking a locked follow-up done.
 - Reset and settings behavior.
 
@@ -452,7 +465,8 @@ Use Vitest to cover:
 - Money, date, probability, late-deal, and follow-up formatting.
 - Dashboard view-model calculations.
 - Pipeline move payloads and rendered totals.
-- Retire, restore, close, and reopen UI states.
+- Retire, cancel, restore, close, and reopen UI states.
+- Table sorting.
 
 ### 9.3 Browser tests
 
@@ -463,7 +477,7 @@ The frontend is tested as a production build (`next build`, then `next start`), 
 Cover an end-to-end salesperson journey:
 
 1. Start with seeded data on the dashboard.
-2. Search, add, edit, retire, include, and restore records.
+2. Search, add, edit, retire or cancel, include, and restore records.
 3. Add an activity and follow-up, then mark the follow-up done.
 4. Move a deal across stages and verify probability, order, totals, and timeline.
 5. Close a deal as Won with actual value and verify dashboard changes.
@@ -477,11 +491,11 @@ Before completion, manually inspect every screen in Chrome and Edge, check keybo
 The numbers match the success criteria in `docs/intent.md`. The MVP is ready when:
 
 1. A non-technical user can start the app with `npm run dev`, open it in a browser, land on the dashboard, and see sample data on every screen.
-2. Organizations, contacts, and deals can each be added, searched, sorted, edited, and retired from their tables. Retirement asks first, explains its effect, and deletes nothing. Retired records can be included with a switch. Changes survive a refresh and a restart, and `npm run seed` brings back the sample data.
+2. Organizations, contacts, and deals can each be added, searched, sorted, edited, and retired (deals: cancelled) from their tables. Retiring or cancelling asks first, explains its effect, and deletes nothing. Retired records and cancelled deals can be included with a switch. Changes survive a refresh and a restart, and `npm run seed` brings back the sample data.
 3. Contacts can be filtered by status, and each record's page shows its linked records.
 4. Dragging a deal changes its stage and probability on the board and in the deals list. Card order survives a refresh, totals change at once, a deal added in a column starts at that stage, and late deals stand out. Closed deals follow the retention and reopening periods, which can be changed in Settings. Reopening needs a new close date and is recorded.
 5. Activities and stage changes appear on the right timelines, newest first. Locking rules are enforced, and follow-ups show on the dashboard until marked done.
 6. The dashboard's figures and funnel match the data, including a newly won deal and a new follow-up.
-7. Retired records are excluded from normal screens and totals.
+7. Retired records and cancelled deals are excluded from normal screens and totals.
 8. Every screen follows the brand and works in Chrome and Edge at desktop and mobile widths. The dashboard has a line chart, a bar chart, and a funnel.
 9. Automated tests pass, and someone has used every section and action in a real browser, checked each screen by eye, and found no console errors.

@@ -12,6 +12,7 @@ dist-ssr/
 build/
 .vite/
 .next/
+.next-e2e/
 next-env.d.ts
 .cache/
 *.tsbuildinfo
@@ -68,7 +69,6 @@ supabase/.branches/
 .idea/
 .vscode/*
 !.vscode/extensions.json
-!.vscode/settings.json
 .DS_Store
 Thumbs.db
 *.swp

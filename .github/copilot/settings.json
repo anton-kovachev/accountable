@@ -1,0 +1,31 @@
+{
+  "chat.tools.terminal.autoApprove": {
+    "git": true,
+    
+    
+    "npm": true,
+    "bash": {
+      "cd": true,
+      "pwd": true,
+      "ls": true,
+      "find": true,
+      "cat": true,
+      "head": true,
+      "tail": true,
+      "grep": true,
+      "mkdir": true,
+      "touch": true,
+      "cp": true,
+      "mv": true,
+      "rm": true,
+      "rmdir": true,
+      "tree": true,
+      "file": true
+    }
+  },
+  "chat.tools.autoApprove": {
+    "context7": true,
+    "playwright": true,
+    "supabase": true
+  }
+}

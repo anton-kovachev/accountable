@@ -1,0 +1,31 @@
+{
+  "name": "accountable",
+  "version": "0.1.0",
+  "private": true,
+  "workspaces": [
+    "frontend"
+  ],
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "dev": "node scripts/dev.mjs",
+    "seed": "uv run --frozen --directory backend python -m accountable.cli.reset",
+    "pretest": "node scripts/dev.mjs --install-only",
+    "test": "npm run test:backend && npm run test:frontend && npm run test:e2e",
+    "test:backend": "uv run --frozen pytest --cov=accountable --cov-report=term-missing:skip-covered --cov-fail-under=80",
+    "test:frontend": "npm run test --workspace frontend",
+    "test:e2e": "playwright test --config e2e/playwright.config.ts",
+    "check": "npm run check:backend && npm run check:frontend",
+    "check:backend": "uv run --frozen black --check backend && uv run --frozen ruff check backend && uv run --frozen mypy && uv run --frozen --directory backend lint-imports --config ../pyproject.toml --no-cache",
+    "check:frontend": "npm run lint --workspace frontend && npm run typecheck --workspace frontend && tsc --noEmit -p e2e"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.66.1",
+    "@types/node": "^24.0.0",
+    "typescript": "~6.0.3"
+  },
+  "dependencies": {
+    "react-is": "19.3.1"
+  }
+}

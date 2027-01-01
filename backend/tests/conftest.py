@@ -17,6 +17,8 @@ from accountable.main import build_app
 from tests.helpers import TODAY, clock_on
 
 APP_ORIGIN = "http://localhost:3000"
+# The test client's usual host name, "testserver", is one the app refuses.
+API_URL = "http://localhost:8000"
 
 
 @pytest.fixture
@@ -49,5 +51,5 @@ def unit_of_work(engine: Engine, clock: Clock) -> UnitOfWorkFactory:
 def client(config: Config, clock: Clock) -> Iterator[TestClient]:
     """A client that behaves like the app's own pages."""
     app = build_app(config, clock)
-    with TestClient(app, headers={"Origin": APP_ORIGIN}) as test_client:
+    with TestClient(app, base_url=API_URL, headers={"Origin": APP_ORIGIN}) as test_client:
         yield test_client

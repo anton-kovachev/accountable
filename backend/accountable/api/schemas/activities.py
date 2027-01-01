@@ -1,8 +1,9 @@
 """Activity requests and responses."""
 
 from datetime import UTC, date, datetime
+from typing import Annotated
 
-from pydantic import AwareDatetime
+from pydantic import AwareDatetime, Field
 
 from accountable.api.schemas.common import (
     OptionalText,
@@ -12,6 +13,12 @@ from accountable.api.schemas.common import (
 )
 from accountable.application.read_models import ActivityView, RecordType
 from accountable.domain.activity import ActivityKind, ActivityType
+
+# A day inside the calendar's limits, so that converting to another time zone cannot pass them.
+Moment = Annotated[
+    AwareDatetime,
+    Field(ge=datetime(1, 1, 2, tzinfo=UTC), le=datetime(9999, 12, 30, tzinfo=UTC)),
+]
 
 
 class ActivityCreate(RequestModel):
@@ -23,7 +30,7 @@ class ActivityCreate(RequestModel):
     type: ActivityType
     description: str
     salesperson_name: OptionalText = None
-    occurred_at: AwareDatetime | None = None
+    occurred_at: Moment | None = None
     follow_up_date: date | None = None
 
 
@@ -37,7 +44,7 @@ class ActivityUpdate(RequestModel):
     type: ActivityType = ActivityType.NOTE
     description: str = ""
     salesperson_name: str = ""
-    occurred_at: AwareDatetime = datetime.min.replace(tzinfo=UTC)
+    occurred_at: Moment = datetime.min.replace(tzinfo=UTC)
     follow_up_date: date | None = None
 
 

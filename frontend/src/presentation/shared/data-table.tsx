@@ -87,9 +87,11 @@ export function DataTable<Data>({
     getSortedRowModel: getSortedRowModel(),
   });
 
-  if (error) return <ErrorState error={error} onRetry={onRetry} />;
-  if (!rows) return <Loading />;
-  if (rows.length === 0) return <EmptyState message={emptyMessage} />;
+  // A failed reload keeps the rows already shown, so that a dialog opened from one of them
+  // stays open with what was typed.
+  const failure = error ? <ErrorState error={error} onRetry={onRetry} /> : null;
+  if (!rows) return failure ?? <Loading />;
+  if (rows.length === 0) return failure ?? <EmptyState message={emptyMessage} />;
 
   const sorted = table.getRowModel().rows.map((row) => row.original);
   const sort = sorting[0] ?? { id: "", desc: false };
@@ -97,6 +99,7 @@ export function DataTable<Data>({
   if (narrow) {
     return (
       <>
+        {failure}
         <SortMenu columns={columns} sort={sort} onChange={(next) => setSorting([next])} />
         <RecordCards
           label={label}
@@ -110,62 +113,65 @@ export function DataTable<Data>({
   }
 
   return (
-    <div className="table-scroll">
-      <table aria-label={label}>
-        <thead>
-          <tr>
-            {columns.map((column) => {
-              const direction = sort.id === column.id ? (sort.desc ? "desc" : "asc") : null;
-              return (
-                <th
-                  key={column.id}
-                  scope="col"
-                  className={column.numeric ? "right" : undefined}
-                  aria-sort={
-                    direction === null
-                      ? undefined
-                      : direction === "asc"
-                        ? "ascending"
-                        : "descending"
-                  }
-                >
-                  <button
-                    type="button"
-                    className="heading"
-                    onClick={() => table.getColumn(column.id)?.toggleSorting()}
+    <>
+      {failure}
+      <div className="table-scroll">
+        <table aria-label={label}>
+          <thead>
+            <tr>
+              {columns.map((column) => {
+                const direction = sort.id === column.id ? (sort.desc ? "desc" : "asc") : null;
+                return (
+                  <th
+                    key={column.id}
+                    scope="col"
+                    className={column.numeric ? "right" : undefined}
+                    aria-sort={
+                      direction === null
+                        ? undefined
+                        : direction === "asc"
+                          ? "ascending"
+                          : "descending"
+                    }
                   >
-                    {column.header}
-                    <span aria-hidden="true">
-                      {direction === "asc" ? " \u2191" : direction === "desc" ? " \u2193" : ""}
-                    </span>
-                  </button>
-                </th>
-              );
-            })}
-            {actions && (
-              <th scope="col">
-                <span className="visually-hidden">Actions</span>
-              </th>
-            )}
-          </tr>
-        </thead>
-        <tbody>
-          {sorted.map((row) => (
-            <tr key={rowKey(row)}>
-              {columns.map((column) => (
-                <td key={column.id} className={column.numeric ? "right num" : undefined}>
-                  {column.cell ? column.cell(row) : column.value(row)}
-                </td>
-              ))}
+                    <button
+                      type="button"
+                      className="heading"
+                      onClick={() => table.getColumn(column.id)?.toggleSorting()}
+                    >
+                      {column.header}
+                      <span aria-hidden="true">
+                        {direction === "asc" ? " \u2191" : direction === "desc" ? " \u2193" : ""}
+                      </span>
+                    </button>
+                  </th>
+                );
+              })}
               {actions && (
-                <td>
-                  <div className="row-actions">{actions(row)}</div>
-                </td>
+                <th scope="col">
+                  <span className="visually-hidden">Actions</span>
+                </th>
               )}
             </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
+          </thead>
+          <tbody>
+            {sorted.map((row) => (
+              <tr key={rowKey(row)}>
+                {columns.map((column) => (
+                  <td key={column.id} className={column.numeric ? "right num" : undefined}>
+                    {column.cell ? column.cell(row) : column.value(row)}
+                  </td>
+                ))}
+                {actions && (
+                  <td>
+                    <div className="row-actions">{actions(row)}</div>
+                  </td>
+                )}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </>
   );
 }

@@ -1,10 +1,10 @@
 import { z } from "zod";
 
 import type { NewDeal } from "@/domain/deal";
-import { dollarsToCents } from "@/domain/money";
+import { centsToDollars, dollarsToCents } from "@/domain/money";
 import { isOpenStage, OPEN_STAGES, STAGES } from "@/domain/stage";
 
-const AMOUNT_HINT = "Enter an amount in dollars, such as 1500 or 1500.50.";
+const AMOUNT_HINT = `Enter an amount in dollars, such as 1500 or ${centsToDollars(150_050)}.`;
 
 /** An amount typed in dollars, or nothing. */
 const optionalAmount = z
@@ -77,11 +77,19 @@ export const dealSchema = fields
 
 export type DealFormText = z.input<typeof fields>;
 
-/** An existing deal already has a probability, so it cannot be left empty. */
-export const dealEditSchema = dealSchema.refine((values) => values.probability !== undefined, {
-  path: ["probability"],
-  message: "Enter the probability.",
-});
+/**
+ * An existing deal already has these, and a box left empty would be saved as no change. So a
+ * probability is required, and so is a closed deal's close date.
+ */
+export const dealEditSchema = dealSchema
+  .refine((values) => values.probability !== undefined, {
+    path: ["probability"],
+    message: "Enter the probability.",
+  })
+  .refine((values) => isOpenStage(values.stage) || values.actualCloseDate !== undefined, {
+    path: ["actualCloseDate"],
+    message: "Enter the close date.",
+  });
 
 export const wonSchema = z.object({
   actualValueCents: amount("Enter the actual value."),

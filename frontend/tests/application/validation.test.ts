@@ -1,7 +1,20 @@
 import { describe, expect, it } from "vitest";
 
 import { contactSchema, newContactSchema } from "@/application/validation/contact";
+import { dealEditSchema, dealSchema } from "@/application/validation/deal";
 import { organizationSchema } from "@/application/validation/organization";
+
+const WON_DEAL = {
+  saleName: "Fleet renewal",
+  organizationId: "3",
+  mainContactId: "7",
+  stage: "won" as const,
+  forecastValueCents: "1500",
+  probability: "100",
+  expectedCloseDate: "2026-06-17",
+  actualCloseDate: "2026-06-10",
+  actualValueCents: "1500",
+};
 
 const CONTACT = {
   firstName: "Zelda",
@@ -66,6 +79,16 @@ describe("FE-01: form checks", () => {
     ]);
   });
 
+  it("requires the close date of a closed deal that is being edited", () => {
+    const cleared = { ...WON_DEAL, actualCloseDate: "" };
+
+    expect(problems(dealEditSchema.safeParse(cleared))).toEqual(["actualCloseDate"]);
+    // A new closed deal without one is saved with today's date.
+    expect(dealSchema.safeParse(cleared).success).toBe(true);
+    expect(dealEditSchema.safeParse(WON_DEAL).success).toBe(true);
+    expect(dealEditSchema.safeParse({ ...cleared, stage: "proposal" }).success).toBe(true);
+  });
+
   it.each([
     ["1,250.5", 125050],
     ["$2000000", 200000000],
@@ -81,9 +104,16 @@ describe("FE-01: form checks", () => {
     ["averageRevenue5yCents", "lots"],
     ["averageEmployeeCount5y", "4.5"],
     ["averageEmployeeCount5y", "-1"],
+    ["averageEmployeeCount5y", "1,5"],
   ])("refuses %s of %s", (field, text) => {
     expect(problems(organizationSchema.safeParse({ ...ORGANIZATION, [field]: text }))).toEqual([
       field,
     ]);
+  });
+
+  it("reads a grouped employee count", () => {
+    const result = organizationSchema.parse({ ...ORGANIZATION, averageEmployeeCount5y: "1,250" });
+
+    expect(result.averageEmployeeCount5y).toBe(1250);
   });
 });

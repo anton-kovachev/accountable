@@ -1,10 +1,15 @@
-const money = new Intl.NumberFormat("en-US", {
-  style: "currency",
-  currency: "USD",
+import { NUMBER_OPTIONS } from "@/domain/numbers";
+
+// Dates, money, and counts follow the browser's locale, which `undefined` asks for.
+const dollars: Intl.NumberFormatOptions = { ...NUMBER_OPTIONS, style: "currency", currency: "USD" };
+const wholeMoney = new Intl.NumberFormat(undefined, {
+  ...dollars,
   minimumFractionDigits: 0,
+  maximumFractionDigits: 0,
 });
-const count = new Intl.NumberFormat("en-US");
-const date = new Intl.DateTimeFormat("en-US", {
+const centMoney = new Intl.NumberFormat(undefined, dollars);
+const count = new Intl.NumberFormat(undefined, NUMBER_OPTIONS);
+const date = new Intl.DateTimeFormat(undefined, {
   month: "short",
   day: "numeric",
   year: "numeric",
@@ -14,16 +19,14 @@ const date = new Intl.DateTimeFormat("en-US", {
 export function formatMoney(cents: number | null): string {
   if (cents === null) return "";
   // Cents are shown only when there are some, and then always both digits.
-  return cents % 100 === 0
-    ? money.format(cents / 100)
-    : money.format(cents / 100).replace(/(\.\d)$/, "$10");
+  return (cents % 100 === 0 ? wholeMoney : centMoney).format(cents / 100);
 }
 
 export function formatCount(value: number | null): string {
   return value === null ? "" : count.format(value);
 }
 
-/** A calendar date such as "2026-06-17", shown as "Jun 17, 2026". */
+/** A calendar date such as "2026-06-17", shown as "Jun 17, 2026" in US English. */
 export function formatDate(day: string | null): string {
   return day === null ? "" : date.format(new Date(`${day}T00:00:00Z`));
 }
@@ -32,7 +35,7 @@ export function formatPercent(value: number): string {
   return `${value}%`;
 }
 
-const shortDate = new Intl.DateTimeFormat("en-US", {
+const shortDate = new Intl.DateTimeFormat(undefined, {
   month: "short",
   day: "numeric",
   timeZone: "UTC",
@@ -43,21 +46,20 @@ export function formatShortDate(day: string): string {
   return shortDate.format(new Date(`${day}T00:00:00Z`));
 }
 
-const shortMoney = new Intl.NumberFormat("en-US", {
-  style: "currency",
-  currency: "USD",
+const shortMoney = new Intl.NumberFormat(undefined, {
+  ...dollars,
   notation: "compact",
   minimumFractionDigits: 0,
   maximumFractionDigits: 1,
 });
 
-/** Money rounded for a chart label, such as "$18.5k". */
+/** Money rounded for a chart label, such as "$18.5k" in US English. */
 export function formatShortMoney(cents: number): string {
   return shortMoney.format(cents / 100).replace("K", "k");
 }
 
-const monthName = new Intl.DateTimeFormat("en-US", { month: "short", timeZone: "UTC" });
-const monthAndYear = new Intl.DateTimeFormat("en-US", {
+const monthName = new Intl.DateTimeFormat(undefined, { month: "short", timeZone: "UTC" });
+const monthAndYear = new Intl.DateTimeFormat(undefined, {
   month: "long",
   year: "numeric",
   timeZone: "UTC",
@@ -79,7 +81,7 @@ export function localDay(moment: Date = new Date()): string {
   return `${moment.getFullYear()}-${part(moment.getMonth() + 1)}-${part(moment.getDate())}`;
 }
 
-const dateTime = new Intl.DateTimeFormat("en-US", {
+const dateTime = new Intl.DateTimeFormat(undefined, {
   month: "short",
   day: "numeric",
   year: "numeric",

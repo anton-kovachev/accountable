@@ -1,6 +1,7 @@
 import { z } from "zod";
 
 import { dollarsToCents } from "@/domain/money";
+import { readDigits } from "@/domain/numbers";
 import type { OrganizationValues } from "@/domain/organization";
 
 const optionalText = z
@@ -17,8 +18,8 @@ const optionalNumber = (parse: (value: string) => number | null, message: string
   });
 
 const wholeNumber = (value: string) => {
-  const digits = value.trim().replace(/,/g, "");
-  return /^\d{1,12}$/.test(digits) ? Number(digits) : null;
+  const digits = readDigits(value);
+  return digits !== null && digits.length <= 12 ? Number(digits) : null;
 };
 
 /** Checks the text in the organization form and turns it into values to save. */

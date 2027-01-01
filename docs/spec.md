@@ -52,6 +52,8 @@ The app is opened at `http://localhost:3000`. Both servers listen on `127.0.0.1`
 
 The backend rejects any change whose `Origin` header is missing or is not the app's own (`http://localhost:3000` or `http://127.0.0.1:3000`, plus the test address during tests), so other websites open in the browser cannot alter the data.
 
+The backend and the Next.js proxy also refuse any request whose `Host` header is not `localhost` or `127.0.0.1`, so a website that points its own name at this computer cannot read the data.
+
 ### 3.2 Persistence
 
 The database is `data/accountable.db`. On first startup, create the schema and seed realistic sample data. Every change is saved before the API returns success.
@@ -61,7 +63,8 @@ The reset command clears the data, recreates the sample data, and restores the d
 ### 3.3 Dates and money
 
 - Event times are stored in UTC. Date-only values are stored as ISO calendar dates.
-- "Today" and month boundaries follow the local time of the computer running the app. Dates are displayed in the browser's local format.
+- "Today" and month boundaries follow the local time of the computer running the app.
+- Dates, money, and counts are displayed in the browser's local format, and typed amounts and counts are read the same way. A separator is only accepted where that format puts it, so `12,50` is refused in US English and means 12.50 in German. Numbers use the digits 0 to 9.
 - Money is stored and sent as whole US cents.
 - A deal's expected revenue is `forecast value x probability / 100`, rounded half up to a whole cent. Totals add up the rounded values, so column totals always match the board total.
 
@@ -293,7 +296,7 @@ Use the Accountable brand:
 
 Use Instrument Sans for headings and body text, Instrument Serif only for a restrained accent, and JetBrains Mono for money, counts, dates, and identifiers where useful. The font files are bundled with the app and loaded with `next/font/local`. Do not use `next/font/google`, which downloads them. Panels have rounded corners and no decorative one-edge borders. Avoid excessive gradients. Labels and actions use plain business English.
 
-Money is always displayed with a US dollar sign. Use accessible contrast and visible focus states. Charts must have text labels or summaries so the information is not available only through color.
+Money is always displayed with a US dollar sign, placed and written as the browser's locale does for US dollars, such as `US$12,500` in British English. Use accessible contrast and visible focus states. Charts must have text labels or summaries so the information is not available only through color.
 
 #### Text contrast
 

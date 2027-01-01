@@ -35,8 +35,10 @@ export function DealForm(props: DealFormProps) {
   const organizations = useOrganizations();
   const contacts = useContacts();
   const error = organizations.error ?? contacts.error;
-  if (error) {
-    return (
+  // A list can only show its chosen value once its choices are there. Once they are, a
+  // failed reload must not take the form away.
+  if (!organizations.data || !contacts.data) {
+    return error ? (
       <ErrorState
         error={error}
         onRetry={() => {
@@ -44,10 +46,10 @@ export function DealForm(props: DealFormProps) {
           void contacts.refetch();
         }}
       />
+    ) : (
+      <Loading />
     );
   }
-  // A list can only show its chosen value once its choices are there.
-  if (!organizations.data || !contacts.data) return <Loading />;
   return <DealFields {...props} organizations={organizations.data} contacts={contacts.data} />;
 }
 

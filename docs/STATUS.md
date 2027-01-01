@@ -80,7 +80,7 @@ The dashboard and board were compared with the mockups at 1440px, 900px and 390p
 
 The accessibility scan was repeated at all three widths after these changes, with no contrast or heading failures. Besides the menu note above, it reports that the Move to button's spoken name ("Move <deal> to") does not contain its visible text as one phrase, which can matter for voice control. This is not changed.
 
-`npm test` passes (235 backend tests at 98% coverage, 112 frontend, 15 browser) and `npm run check` reports no errors.
+`npm test` passes (245 backend tests at 98% coverage, 146 frontend, 16 browser) and `npm run check` reports no errors.
 
 ### Manual checks
 
@@ -100,6 +100,22 @@ Browser checks were driven by scripts, with screenshots checked by eye. Nobody h
 | Mac: `npm run dev`, `npm test`, `npm run seed` | Not done. No Mac was available. |
 
 On this machine Windows refused ports 3000, 8000, 3100, and 8100 although no process was listening on them. This may come from WSL's mirrored networking, but that is not confirmed. The ports were changed in a temporary copy only.
+
+## Review of the MVP
+
+The commits `9848ad8`, `1b43419`, and `b4291f8` were reviewed against `docs/REVIEW.md`. All seven findings are fixed, each with a test.
+
+| # | Severity | Finding | Fix |
+|---|---|---|---|
+| 1 | Important | A failed save can close the form and lose what was typed. | Fixed. A form or list stays on screen when reloading fails, with the error above it. |
+| 2 | Important | Dates are shown in US format, not the browser's. | Fixed. Dates, money and counts follow the browser's locale, and amounts are typed the same way. Money stays in US dollars. The revenue chart leaves out values that would overlap. |
+| 3 | Important | Reads are answered for any `Host` name, which allows DNS rebinding. | Fixed. The backend and the Next.js proxy only answer for `localhost` and `127.0.0.1`, as `docs/spec.md` 3.1 now says. |
+| 4 | Nit | Clearing a closed deal's close date reports success but keeps the old date. | Fixed. The form asks for the date. |
+| 5 | Nit | An amount typed with a decimal comma is read as 100 times larger. | Fixed. Amounts and employee counts are read in the browser's locale, and a group separator is only accepted where the format puts one. |
+| 6 | Nit | An activity with an extreme date returns 500 instead of 400. | Fixed. |
+| 7 | Nit | The test that every change is under `/api` collects no routes. | Fixed. |
+
+Dates, a save with the server unreachable, and a foreign `Host` name were also checked in Chrome on Linux. Money and counts were checked there in `en-US`, `en-GB`, `de-DE` and `fr-CH` at four widths. The changes have not been run on Windows.
 
 ## Next
 

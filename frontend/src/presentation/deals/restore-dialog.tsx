@@ -87,18 +87,21 @@ function RestoreDialog({ deal, onClose }: { deal: Deal; onClose: () => void }) {
   );
 
   const error = organizations.error ?? contacts.error;
-  if (error) {
+  if (!organizations.data || !contacts.data) {
     return frame(
-      <ErrorState
-        error={error}
-        onRetry={() => {
-          void organizations.refetch();
-          void contacts.refetch();
-        }}
-      />,
+      error ? (
+        <ErrorState
+          error={error}
+          onRetry={() => {
+            void organizations.refetch();
+            void contacts.refetch();
+          }}
+        />
+      ) : (
+        <Loading />
+      ),
     );
   }
-  if (!organizations.data || !contacts.data) return frame(<Loading />);
 
   const active = organizations.data.some(({ id }) => id === deal.organizationId);
   const choices = contacts.data.filter(

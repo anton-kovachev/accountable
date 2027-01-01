@@ -4,6 +4,7 @@ from collections.abc import AsyncIterator, Callable
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
+from fastapi.middleware.trustedhost import TrustedHostMiddleware
 
 from accountable.api.dependencies import Services
 from accountable.api.errors import register_error_handlers
@@ -17,6 +18,10 @@ from accountable.api.routers import (
     pipeline,
     settings,
 )
+
+# The names this computer is reached by. Another website can point its own name at this computer
+# and then read the records as if they were its own, which the Origin check does not stop.
+ALLOWED_HOSTS = ["localhost", "127.0.0.1"]
 
 
 def create_app(
@@ -51,6 +56,8 @@ def create_app(
     app.state.services = services
     register_error_handlers(app)
     add_origin_check(app, allowed_origins)
+    # Added last, so that it runs first.
+    app.add_middleware(TrustedHostMiddleware, allowed_hosts=ALLOWED_HOSTS, www_redirect=False)
     for module in (organizations, contacts, deals, pipeline, activities, dashboard, settings):
         app.include_router(module.router)
     return app

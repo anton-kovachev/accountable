@@ -34,10 +34,14 @@ export function ActivityForm(props: ActivityFormProps) {
   if (props.activity) {
     return <ActivityFields {...props} salespersonName={props.activity.salespersonName} />;
   }
-  if (settings.error) {
-    return <ErrorState error={settings.error} onRetry={() => void settings.refetch()} />;
+  // Only while there is no name yet: a failed reload must not take the form away.
+  if (!settings.data) {
+    return settings.error ? (
+      <ErrorState error={settings.error} onRetry={() => void settings.refetch()} />
+    ) : (
+      <Loading />
+    );
   }
-  if (!settings.data) return <Loading />;
   return <ActivityFields {...props} salespersonName={settings.data.salespersonName} />;
 }
 

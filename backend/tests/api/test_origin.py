@@ -4,11 +4,11 @@ import re
 
 import pytest
 from fastapi import FastAPI
-from fastapi.routing import APIRoute
 from fastapi.testclient import TestClient
 
 from accountable.infrastructure.config import Config, load_config
 from accountable.main import build_app
+from tests.conftest import API_URL
 
 CHANGE_METHODS = ["POST", "PUT", "PATCH", "DELETE"]
 
@@ -71,14 +71,38 @@ def test_the_test_address_is_allowed_only_when_configured(config: Config) -> Non
     )
     headers = {"Origin": "http://localhost:3100"}
 
-    with TestClient(build_app(test_config)) as allowed, TestClient(build_app(config)) as refused:
+    with (
+        TestClient(build_app(test_config), base_url=API_URL) as allowed,
+        TestClient(build_app(config), base_url=API_URL) as refused,
+    ):
         assert allowed.post("/api/anything", headers=headers).status_code == 404
         assert refused.post("/api/anything", headers=headers).status_code == 403
+
+
+@pytest.mark.parametrize(
+    "host", ["evil.example", "evil.example:8000", "localhost.evil.example", "testserver"]
+)
+def test_requests_for_another_host_name_are_rejected(client: TestClient, host: str) -> None:
+    """A website that points its own name at this computer can neither read nor change."""
+    headers = {"Host": host}
+
+    assert client.get("/api/contacts", headers=headers).status_code == 400
+    assert client.post("/api/contacts", headers=headers, json={}).status_code == 400
+
+
+@pytest.mark.parametrize("host", ["localhost:8000", "127.0.0.1:8000"])
+def test_requests_for_this_computer_are_let_through(client: TestClient, host: str) -> None:
+    assert client.get("/api/contacts", headers={"Host": host}).status_code == 200
 
 
 def test_every_route_that_changes_data_is_under_api(client: TestClient) -> None:
     app = client.app
     assert isinstance(app, FastAPI)
-    paths = [route.path for route in app.routes if isinstance(route, APIRoute)]
+    changing = [
+        path
+        for path, operations in app.openapi()["paths"].items()
+        if any(method.upper() in CHANGE_METHODS for method in operations)
+    ]
 
-    assert all(path.startswith("/api/") for path in paths)
+    assert changing
+    assert all(path.startswith("/api/") for path in changing)

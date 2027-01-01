@@ -26,13 +26,17 @@ export function ContactDetail({ id }: { id: number }) {
   const restore = useRestoreContact();
   const notify = useToast();
 
-  if (query.error) return <ErrorState error={query.error} onRetry={() => query.refetch()} />;
+  // A failed reload keeps the page, so that an open dialog keeps what was typed.
+  const failure = query.error ? (
+    <ErrorState error={query.error} onRetry={() => query.refetch()} />
+  ) : null;
   const contact = query.data;
-  if (!contact) return <Loading />;
+  if (!contact) return failure ?? <Loading />;
   const name = fullName(contact);
 
   return (
     <>
+      {failure}
       <p className="back">
         <Link href="/contacts">All contacts</Link>
       </p>

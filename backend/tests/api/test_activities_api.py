@@ -76,6 +76,30 @@ def test_be20_values_that_are_not_allowed_are_refused(
     assert refused_fields(client, organization_id=organization(client), **values) == {field}
 
 
+@pytest.mark.parametrize(
+    "moment",
+    [
+        "0001-01-01T00:00:00+12:00",
+        "0001-01-01T00:00:00Z",
+        "9999-12-31T23:59:59Z",
+        "9999-12-31T00:00:00-12:00",
+    ],
+)
+def test_be20_a_time_at_the_edge_of_the_calendar_is_refused(
+    client: TestClient, moment: str
+) -> None:
+    organization_id = organization(client)
+    added = note(client, organization_id=organization_id)
+
+    assert refused_fields(client, organization_id=organization_id, occurred_at=moment) == {
+        "occurred_at"
+    }
+    edited = client.patch(f"/api/activities/{added['id']}", json={"occurred_at": moment})
+    assert edited.status_code == 400, edited.text
+    assert set(edited.json()["fields"]) == {"occurred_at"}
+    assert timeline(client, "organization", organization_id) == [added]
+
+
 def test_be20_editing_changes_only_what_is_sent(client: TestClient) -> None:
     organization_id = organization(client)
     added = note(client, organization_id=organization_id, follow_up_date=TOMORROW)

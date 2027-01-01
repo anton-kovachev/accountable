@@ -5,6 +5,7 @@ import { join } from "node:path";
 const FRONTEND_PORT = 3100;
 const BACKEND_PORT = 8100;
 const APP_URL = `http://localhost:${FRONTEND_PORT}`;
+export const BACKEND_URL = `http://127.0.0.1:${BACKEND_PORT}`;
 const root = join(__dirname, "..");
 const next = "node node_modules/next/dist/bin/next";
 
@@ -27,7 +28,7 @@ export default defineConfig({
         // As in scripts/dev.mjs, the backend keeps idle connections longer than the proxy.
         `--host 127.0.0.1 --port ${BACKEND_PORT} --timeout-keep-alive 75`,
       cwd: root,
-      url: `http://127.0.0.1:${BACKEND_PORT}/openapi.json`,
+      url: `${BACKEND_URL}/openapi.json`,
       reuseExistingServer: false,
       env: {
         ACCOUNTABLE_DB_PATH: "data/e2e/accountable.db",
@@ -42,7 +43,7 @@ export default defineConfig({
       timeout: 300_000,
       env: {
         // Rewrites are fixed when the app is built.
-        API_URL: `http://127.0.0.1:${BACKEND_PORT}`,
+        API_URL: BACKEND_URL,
         NEXT_DIST_DIR: ".next-e2e",
         NEXT_TELEMETRY_DISABLED: "1",
       },

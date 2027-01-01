@@ -22,13 +22,17 @@ export function DealDetail({ id }: { id: number }) {
   const [cancelling, setCancelling] = useState(false);
   const query = useDeal(id);
 
-  if (query.error) return <ErrorState error={query.error} onRetry={() => query.refetch()} />;
+  // A failed reload keeps the page, so that an open dialog keeps what was typed.
+  const failure = query.error ? (
+    <ErrorState error={query.error} onRetry={() => query.refetch()} />
+  ) : null;
   const deal = query.data;
-  if (!deal) return <Loading />;
+  if (!deal) return failure ?? <Loading />;
   const open = isOpenStage(deal.stage);
 
   return (
     <>
+      {failure}
       <p className="back">
         <Link href="/deals">All deals</Link>
       </p>

@@ -1,4 +1,5 @@
 import { expect, test } from "./fixtures";
+import { BACKEND_URL } from "./playwright.config";
 
 // Each link's label, path, and page heading.
 const SECTIONS = [
@@ -28,4 +29,14 @@ test("E2E-01: the dashboard is the landing page and every link opens its page", 
       "page",
     );
   }
+});
+
+test("another website cannot read the records by pointing its name at this computer", async ({
+  request,
+}) => {
+  const headers = { host: "evil.example" };
+
+  expect((await request.get("/api/contacts", { headers })).status()).toBe(404);
+  expect((await request.get(`${BACKEND_URL}/api/contacts`, { headers })).status()).toBe(400);
+  expect((await request.get("/api/contacts")).status()).toBe(200);
 });

@@ -16,7 +16,7 @@ Three design directions for the dashboard and pipeline (Ledger, Stages, Today) a
 
 The chosen design is the Ledger dashboard, the Today pipeline board, and an improved Stages sales funnel. It is in `docs/mockups/final-dashboard.html` and `final-pipeline.html`, and `docs/spec.md` describes it.
 
-The implementation plan is in `docs/plan.md`, with the code laid out in clean architecture layers. Phase 0 is done: the gaps are settled and written into `docs/intent.md` and `docs/spec.md`. Deals are cancelled rather than retired, and contacts have a required unique email and never change organization.
+The implementation plan is in `docs/changes/mvp/plan.md`, with the code laid out in clean architecture layers. Phase 0 is done: the gaps are settled and written into `docs/changes/mvp/intent.md` and `docs/spec.md`. Deals are cancelled rather than retired, and contacts have a required unique email and never change organization.
 
 ## Running the app
 
@@ -117,6 +117,14 @@ The commits `9848ad8`, `1b43419`, and `b4291f8` were reviewed against `docs/REVI
 
 Dates, a save with the server unreachable, and a foreign `Host` name were also checked in Chrome on Linux. Money and counts were checked there in `en-US`, `en-GB`, `de-DE` and `fr-CH` at four widths. The changes have not been run on Windows.
 
+## Docs reorganised for future changes
+
+`docs/spec.md` now describes the whole product as it stands, including the problem it solves, and was checked against the code. The MVP's intent and plan are in `docs/changes/mvp/`. `AGENTS.md` and `docs/REVIEW.md` follow the new layout. No code changed.
+
+## Coding standards
+
+`docs/STANDARTS.md` sets out the coding standards, `AGENTS.md` points to it, and reviews check changes against it. Not all existing code meets the size targets: some backend and frontend functions are longer than about 20 lines.
+
 ## Next
 
 - Run `npm run dev`, `npm test`, and `npm run seed` on a Mac.
@@ -124,7 +132,7 @@ Dates, a save with the server unreachable, and a foreign `Host` name were also c
 
 ## Plans for future improvement
 
-Not started. These come from `docs/intent.md`, `docs/plan.md`, and using the app with its sample data on 1 January 2027. Where a plan changes what the app does, update the intent and spec before building it.
+Not started. These come from the MVP's intent and plan in `docs/changes/mvp/`, and using the app with its sample data on 1 January 2027. Build each as its own change, with its intent and plan in `docs/changes/<branch name>/`, and update `docs/spec.md` to match.
 
 | # | Improvement | Business value | Size | Changes the tables |
 |---|---|---|---|---|
@@ -149,7 +157,7 @@ Sizes compare the plans with each other. Plans 1 and 5 can be built at any time.
 
 ### 2. Backups, safe upgrades, and spreadsheet import
 
-**Seen:** the intent says the business works from spreadsheets today, but every record has to be typed in by hand. The only copy of the data is `data/accountable.db`, nothing backs it up, and `npm run seed` replaces it.
+**Seen:** the business works from spreadsheets today, but every record has to be typed in by hand. The only copy of the data is `data/accountable.db`, nothing backs it up, and `npm run seed` replaces it.
 
 **Build:**
 - Database migrations (Alembic works with the SQLAlchemy tables), so an upgrade keeps the data.
@@ -160,7 +168,7 @@ Sizes compare the plans with each other. Plans 1 and 5 can be built at any time.
 
 **Done when:** a table change keeps existing records, a backup can be restored, and importing the same file twice creates no duplicates. A failed import changes nothing.
 
-The MVP leaves out import and export, so this extends the intent.
+The product has no import or export, so this extends what `docs/spec.md` describes.
 
 ### 3. Forecast the months ahead
 
